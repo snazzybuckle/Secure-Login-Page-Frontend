@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Secure Login System</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+    <main class="page-center">
+        <div class="card auth-card">
+            <h1 class="title">Welcome Back</h1>
+            <p class="subtitle">Sign in to your account</p>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="label" for="email">Email</label>
+                    <input id="email" type="email" class="input" required />
+                </div>
+
+                <div class="form-group">
+                    <label class="label" for="password">Password</label>
+                    <input id="password" type="password" class="input" required />
+                </div>
+
+                <p id="errorMessage" class="error-message" style="display: none; margin-bottom: 1rem;"></p>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;" id="submitBtn">
+                    Sign In
+                </button>
+            </form>
+
+            <p style="margin-top: 1.5rem; text-align: center; color: #94a3b8;">
+                Don't have an account?
+                <a href="/register.html" style="color: var(--primary);">Sign up</a>
+            </p>
+        </div>
+    </main>
+
+    <script>
+        const form = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorMessage.style.display = 'none';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Signing in...';
+
+            const formData = {
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                const res = await fetch('http://localhost:3000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.message || 'Something went wrong');
+                }
+
+                // Redirect to dashboard
+                window.location.href = '/dashboard.html';
+            } catch (err) {
+                errorMessage.textContent = err.message;
+                errorMessage.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Sign In';
+            }
+        });
+    </script>
+</body>
+
+</html>

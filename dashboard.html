@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Secure Login System</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+    <main class="page-center">
+        <div class="card" style="max-width: 600px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h1 class="title">Dashboard</h1>
+                <button id="logoutBtn" class="btn" style="background: #ef4444;">Sign Out</button>
+            </div>
+
+            <div id="userInfo" style="display: none;">
+                <p style="color: #94a3b8; margin-bottom: 0.5rem;">Welcome back,</p>
+                <h2 id="userName" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></h2>
+                <p id="userEmail" style="color: #64748b;"></p>
+            </div>
+
+            <p id="loadingMessage" style="text-align: center; color: #94a3b8;">Loading...</p>
+            <p id="errorMessage" class="error-message" style="display: none;"></p>
+        </div>
+    </main>
+
+    <script>
+        const userInfo = document.getElementById('userInfo');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // Check authentication and load user data
+        async function loadUserData() {
+            try {
+                const res = await fetch('/api/auth/me');
+                const data = await res.json();
+
+                if (!res.ok) {
+                    // Not authenticated, redirect to login
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                // Display user data
+                document.getElementById('userName').textContent = data.user.name;
+                document.getElementById('userEmail').textContent = data.user.email;
+                loadingMessage.style.display = 'none';
+                userInfo.style.display = 'block';
+            } catch (err) {
+                errorMessage.textContent = 'Failed to load user data';
+                errorMessage.style.display = 'block';
+                loadingMessage.style.display = 'none';
+            }
+        }
+
+        // Logout functionality
+        logoutBtn.addEventListener('click', async () => {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+                window.location.href = '/login.html';
+            } catch (err) {
+                console.error('Logout failed:', err);
+                window.location.href = '/login.html';
+            }
+        });
+
+        // Load user data on page load
+        loadUserData();
+    </script>
+</body>
+
+</html>
